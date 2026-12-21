@@ -1,6 +1,7 @@
 package cose
 
 import (
+	"crypto"
 	"crypto/mldsa"
 	"io"
 )
@@ -8,7 +9,7 @@ import (
 // ML-DSA based signer with a generic [crypto.Signer].
 type mldsaSigner struct {
 	alg Algorithm
-	key *mldsa.PrivateKey
+	key crypto.Signer
 }
 
 // Algorithm returns the signing algorithm associated with the private key.
@@ -16,8 +17,11 @@ func (ms *mldsaSigner) Algorithm() Algorithm {
 	return ms.alg
 }
 
+// Sign signs content with pure ML-DSA and an empty context string
+// (RFC 9964 Section 5). crypto.Hash(0) asks the underlying [crypto.Signer]
+// to sign the message directly, without pre-hashing.
 func (ms *mldsaSigner) Sign(rand io.Reader, content []byte) ([]byte, error) {
-	return ms.key.Sign(rand, content, nil)
+	return ms.key.Sign(rand, content, crypto.Hash(0))
 }
 
 // mldsaVerifier is a ML-DSA based verifier with golang built-in keys.

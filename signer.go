@@ -101,13 +101,9 @@ func NewSigner(alg Algorithm, key crypto.Signer) (Signer, error) {
 		if parameters, ok := algToMLDSAParameters(alg); !ok || vk.Parameters() != parameters {
 			return nil, fmt.Errorf("%v: %w", alg, ErrInvalidPrivKey)
 		}
-		sk, ok := key.(*mldsa.PrivateKey)
-		if !ok {
-			return nil, ErrInvalidPrivKey
-		}
 		return &mldsaSigner{
 			alg: alg,
-			key: sk,
+			key: key,
 		}, nil
 	case AlgorithmReserved:
 		errReason = "can't be implemented"
